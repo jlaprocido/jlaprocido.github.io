@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>James Laprocido | Finance and Analytics</title>
-<meta name="description" content="James Laprocido is a financial analyst in Austin, TX. Resume, equity research, go-to-market case study, and a live trading algorithm.">
+<meta name="description" content="James Laprocido is a financial analyst in Austin, TX. Resume, equity research, go-to-market case study, and a live portfolio of two trading algorithms.">
 <link rel="canonical" href="https://jameslaprocido.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="James Laprocido | Finance and Analytics">
@@ -271,6 +271,19 @@ main{border-bottom:0}
 #contact .links a{border:1px solid var(--rule);background:var(--panel);border-radius:99px;padding:0 24px;text-decoration:none;color:var(--ink);font-weight:500;transition:transform .15s,border-color .15s,color .15s}
 #contact .links a:hover{transform:translateY(-2px);border-color:var(--accent);color:var(--accent)}
 @media(max-width:860px){.thread li{grid-template-columns:1fr}}
+/* Trading portfolio: two strategy cards side by side, combined row above */
+.strats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:20px 0 28px}
+.strat{background:var(--paper);border:1px solid var(--rule);border-radius:1rem;padding:22px;display:flex;flex-direction:column}
+.strat h4{margin:0;font:500 1.35rem/1.25 var(--serif)}
+.strat p{margin:8px 0 0}
+.strat__test{display:inline-block;align-self:flex-start;background:var(--soft);color:var(--muted);border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.strat__test--pass{color:var(--accent)}
+.strat .live{margin:16px 0 0}
+.strat .live__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.actions--strat{margin-top:auto;padding-top:16px}
+.live--total.is-off{display:none}
+.live--total .live__grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:480px}
+@media(max-width:860px){.strats{grid-template-columns:1fr}.strat{padding:16px}.strat .live{padding:16px}}
 </style>
 <noscript><style>[hidden]{display:block!important}.xp__panel{grid-template-rows:1fr!important}</style></noscript>
 </head>
@@ -312,7 +325,7 @@ main{border-bottom:0}
     <p>Before finance I played outside linebacker at Tulane, where we won the conference title and the Cotton Bowl. Forty hours a week of practice, film and travel on top of a finance degree taught me how to work to a schedule and show up when it is not fun. Now I'm applying that same work ethic to my career, and I'm aiming on going the distance.</p>
     <h3 class="sub">What I'm building on the side</h3>
     <ul class="thread">
-      <li><b><a href="#trading" data-goto="trading">Trading algorithm</a></b><span>How do I combine my financial experience with technical ability, at scale?</span></li>
+      <li><b><a href="#trading" data-goto="trading">Trading portfolio</a></b><span>How do I combine my financial experience with technical ability, at scale?</span></li>
       <li><b><a href="#gtm" data-goto="gtm">Go-to-market case study</a></b><span>How do I work out how to steer a business, and find the data to do it?</span></li>
       <li><b><a href="#research" data-goto="research">Equity research</a></b><span>How do I become a better analyst?</span></li>
     </ul>
@@ -345,31 +358,62 @@ main{border-bottom:0}
 </section>
 <section id="projects" class="view" role="tabpanel" aria-labelledby="t-projects" hidden>
 <p class="eyebrow">Projects</p><h2>Three questions, three projects</h2>
-<ul class="pnav"><li><a href="#trading" data-goto="trading">Trading algorithm</a></li><li><a href="#gtm" data-goto="gtm">Go-to-market</a></li><li><a href="#research" data-goto="research">Equity research</a></li></ul>
+<ul class="pnav"><li><a href="#trading" data-goto="trading">Trading portfolio</a></li><li><a href="#gtm" data-goto="gtm">Go-to-market</a></li><li><a href="#research" data-goto="research">Equity research</a></li></ul>
 
 <section class="proj" id="trading">
   <p class="proj__no">Project 01</p>
-  <h3 style="font:500 1.7rem var(--serif)">Trading algorithm</h3>
+  <h3 style="font:500 1.7rem var(--serif)">Trading portfolio</h3>
   <p class="proj__q">How do I combine my financial experience with technical ability, at scale?</p>
-  <p class="proj__k">An automated paper-trading system that runs on a schedule, manages its own risk, and publishes its results every day. The chosen strategy cleared a 95% confidence interval over a 10-year timeline.</p>
-  <div class="live" id="live" data-source="https://jameslaprocido.com/AlgoSystem082026/">
-    <div class="live__head"><span class="live__status" id="live-status">Latest snapshot</span><span id="live-time">Updated Oct 16, 2026</span></div>
+  <p class="proj__k">An automated paper-trading portfolio of two strategies. Each runs on its own schedule and account, manages its own risk, and publishes its results every day.</p>
+  <div class="live live--total is-off" id="live-total">
+    <div class="live__head"><span class="live__status">Portfolio, both strategies combined</span></div>
     <dl class="live__grid">
-      <div><dt>Equity</dt><dd data-key="Equity">$9,956.57</dd></div>
-      <div><dt>Total return</dt><dd data-key="Total PnL">&minus;0.43%</dd></div>
-      <div><dt>Drawdown</dt><dd data-key="Drawdown from Peak">4.43%</dd></div>
-      <div><dt>Sharpe ratio</dt><dd data-key="Sharpe Ratio">&minus;0.43</dd></div>
+      <div><dt>Total equity</dt><dd id="total-equity">&mdash;</dd></div>
+      <div><dt>Total return</dt><dd id="total-return">&mdash;</dd></div>
     </dl>
-    <p class="live__foot">Paper trading since September 11, 2026. Not investment advice.</p>
   </div>
-  <p>The live strategy is a two-moving-average crossover on AAPL at 2x leverage. Five research strategies, including Donchian breakout and Bollinger mean reversion, are tested with Monte Carlo permutation tests before they get near the live book.</p>
+  <div class="strats">
+    <article class="strat" aria-labelledby="strat-sma">
+      <h4 id="strat-sma">AAPL SMA crossover</h4>
+      <p class="strat__test strat__test--pass">Passed a statistical test</p>
+      <p>A two-moving-average crossover on AAPL at 2x leverage. Backtested before going live, it cleared a 95% confidence interval over a 10-year timeline.</p>
+      <div class="live" id="live" data-source="https://jameslaprocido.com/AlgoSystem082026/" aria-live="polite">
+        <div class="live__head"><span class="live__status" id="live-status">Latest snapshot</span><span id="live-time">Updated Oct 16, 2026</span></div>
+        <dl class="live__grid">
+          <div><dt>Equity</dt><dd data-key="Equity">$9,956.57</dd></div>
+          <div><dt>Total return</dt><dd data-key="Total PnL">&minus;0.43%</dd></div>
+          <div><dt>Drawdown</dt><dd data-key="Drawdown from Peak">4.43%</dd></div>
+          <div><dt>Sharpe ratio</dt><dd data-key="Sharpe Ratio">&minus;0.43</dd></div>
+        </dl>
+        <p class="live__foot">Paper trading since September 11, 2026. Not investment advice.</p>
+      </div>
+      <div class="actions actions--strat"><a class="btn" href="https://jameslaprocido.com/AlgoSystem082026/" target="_blank" rel="noopener">Open SMA dashboard</a></div>
+    </article>
+    <article class="strat" aria-labelledby="strat-orb">
+      <h4 id="strat-orb">Leveraged ETF opening-range breakout</h4>
+      <p class="strat__test" id="orb-test">Statistical test: in progress</p>
+      <p>An intraday opening-range-breakout strategy on 3x leveraged sector ETFs: Nasdaq-100, technology, financials and semiconductors. It trades the sector breaking out on the heaviest volume, can extend a winning trade overnight, and carries a Nasdaq-100 position overnight before major macro releases.</p>
+      <div class="live" id="live-orb" data-source="https://jameslaprocido.com/AlgoSystem082026/orb/" data-test="https://jameslaprocido.com/AlgoSystem082026/orb/backtest.json" aria-live="polite">
+        <div class="live__head"><span class="live__status" id="orb-status">Not live yet</span><span id="orb-time"></span></div>
+        <dl class="live__grid">
+          <div><dt>Equity</dt><dd data-key="Equity">&mdash;</dd></div>
+          <div><dt>Total return</dt><dd data-key="Total PnL">&mdash;</dd></div>
+          <div><dt>Drawdown</dt><dd data-key="Drawdown from Peak">&mdash;</dd></div>
+          <div><dt>Sharpe ratio</dt><dd data-key="Sharpe Ratio">&mdash;</dd></div>
+        </dl>
+        <p class="live__foot">Separate paper account. Not investment advice.</p>
+      </div>
+      <div class="actions actions--strat"><a class="btn" href="https://jameslaprocido.com/AlgoSystem082026/orb/" target="_blank" rel="noopener">Open ORB dashboard</a></div>
+    </article>
+  </div>
+  <p>Five research strategies, including Donchian breakout and Bollinger mean reversion, are tested with Monte Carlo permutation tests before they get near the live book.</p>
   <ul class="plain">
-    <li>Risk controls: a max-drawdown kill switch, a daily loss limit, and an hourly intraday circuit breaker. The loss limit has already fired once, which is what it is there for.</li>
-    <li>GitHub Actions runs the daily rebalance, intraday checks, and end-of-day summary.</li>
-    <li>The dashboard compares the strategy with AAPL buy-and-hold, and I publish the numbers whether or not it is ahead.</li>
+    <li>Risk controls: each strategy has its own max-drawdown kill switch. The SMA bot adds a daily loss limit and an hourly intraday circuit breaker; the ORB bot puts a trailing stop on every position. The loss limit has already fired once, which is what it is there for.</li>
+    <li>GitHub Actions runs every trade, risk check and end-of-day summary on a schedule.</li>
+    <li>Each dashboard compares its strategy with buy-and-hold (AAPL for SMA, QQQ for ORB), and I publish the numbers whether or not it is ahead.</li>
   </ul>
   <p class="stack">Built with Python, pandas, the Alpaca API, yfinance, GitHub Actions, and GitHub Pages.</p>
-  <div class="actions"><a class="btn" href="https://jameslaprocido.com/AlgoSystem082026/" target="_blank" rel="noopener">Open live dashboard</a><a class="btn btn--line" href="https://github.com/jlaprocido/AlgoSystem082026" target="_blank" rel="noopener">View code on GitHub</a></div>
+  <div class="actions"><a class="btn btn--line" href="https://github.com/jlaprocido/AlgoSystem082026" target="_blank" rel="noopener">View code on GitHub</a></div>
 </section>
 
 <section class="proj" id="gtm">
@@ -621,27 +665,65 @@ copy.addEventListener('click', async () => {
   setTimeout(() => { copy.textContent = 'Copy email'; copy.classList.remove('is-done'); msg.textContent = ''; }, 3000);
 });
 
-/* ---------- Live bot numbers: read the published dashboard, keep the snapshot on failure ---------- */
-(async () => {
-  const box = document.getElementById('live');
+/* ---------- Live numbers: read both published dashboards, keep the snapshot on failure ---------- */
+const liveFmt = { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+// the dashboards print "Last updated: MM-DD-YYYY HH:MM:SS UTC"
+function parseUpdated(raw) {
+  const m = raw.match(/(\d{2})-(\d{2})-(\d{4}) (\d{2}):(\d{2}):(\d{2})/);
+  const t = m ? new Date(Date.UTC(+m[3], m[1] - 1, +m[2], +m[4], +m[5], +m[6])) : new Date(NaN);
+  return isNaN(t) ? raw : t.toLocaleString(undefined, liveFmt);
+}
+// "$10,699.18" -> 10699.18, "+5.58%" / "−0.43%" -> 0.0558 / -0.0043; NaN for "N/A" or "—"
+const num = v => parseFloat(String(v).replace(/[−–]/g, '-').replace(/[$,%+\s]/g, ''));
+async function readDashboard(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(res.status);
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const stats = {};
+  doc.querySelectorAll('.stat').forEach(s => {
+    const l = s.querySelector('.label'), v = s.querySelector('.value');
+    if (l && v) stats[l.textContent.trim()] = v.textContent.trim();
+  });
+  const updated = (doc.querySelector('.updated')?.textContent || '').replace('Last updated:', '').trim();
+  return { stats, updated };
+}
+// fills the box only when the dashboard has a real Equity number; returns {equity, ret} or null
+function fillBox(box, data, statusEl, timeEl, liveText) {
+  if (!data || !isFinite(num(data.stats['Equity']))) return null;
+  let filled = 0;
+  box.querySelectorAll('[data-key]').forEach(el => { const v = data.stats[el.dataset.key]; if (v) { el.textContent = v.replace('-', '−'); filled++; } });
+  if (!filled) return null;
+  box.classList.add('live--on');
+  statusEl.textContent = liveText;
+  if (data.updated) timeEl.textContent = 'Updated ' + parseUpdated(data.updated);
+  return { equity: num(data.stats['Equity']), ret: num(data.stats['Total PnL']) / 100 };
+}
+async function orbTestStatus(url) {
+  const el = document.getElementById('orb-test');
   try {
-    const res = await fetch(box.dataset.source, { cache: 'no-store' });
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
-    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-    const stats = {};
-    doc.querySelectorAll('.stat').forEach(s => { stats[s.querySelector('.label').textContent.trim()] = s.querySelector('.value').textContent.trim(); });
-    const updated = (doc.querySelector('.updated')?.textContent || '').replace('Last updated:', '').trim();
-    let filled = 0;
-    box.querySelectorAll('[data-key]').forEach(el => { const v = stats[el.dataset.key]; if (v) { el.textContent = v.replace('-', '−'); filled++; } });
-    if (!filled) throw new Error('no stats');
-    box.classList.add('live--on');
-    document.getElementById('live-status').textContent = 'Live from the dashboard';
-    if (updated) {
-      const t = new Date(updated.replace(' UTC', 'Z').replace(' ', 'T'));
-      document.getElementById('live-time').textContent = 'Updated ' + (isNaN(t) ? updated
-        : t.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }));
-    }
-  } catch { /* keep the snapshot already in the page */ }
+    const p = (await res.json())?.walkforward_mcpt?.p_value;
+    if (typeof p !== 'number' || !isFinite(p)) return;  // keep "in progress"
+    const shown = p < 0.01 ? '< 0.01' : '= ' + p.toFixed(2);
+    if (p < 0.05) { el.textContent = `Passed a permutation test (p ${shown})`; el.classList.add('strat__test--pass'); }
+    else el.textContent = `In testing: permutation p ${shown}`;
+  } catch { /* keep "Statistical test: in progress" */ }
+}
+(async () => {
+  const sma = document.getElementById('live'), orbBox = document.getElementById('live-orb');
+  orbTestStatus(orbBox.dataset.test);
+  const [smaData, orbData] = await Promise.all([sma.dataset.source, orbBox.dataset.source].map(u => readDashboard(u).catch(() => null)));
+  const a = fillBox(sma, smaData, document.getElementById('live-status'), document.getElementById('live-time'), 'Live from the dashboard');
+  const b = fillBox(orbBox, orbData, document.getElementById('orb-status'), document.getElementById('orb-time'), 'Live from the dashboard');
+  // combined row only when both strategies are live: each start = equity / (1 + total return)
+  if (a && b && [a.ret, b.ret].every(isFinite)) {
+    const equity = a.equity + b.equity, start = a.equity / (1 + a.ret) + b.equity / (1 + b.ret);
+    const r = equity / start - 1;
+    document.getElementById('total-equity').textContent = equity.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    document.getElementById('total-return').textContent = (r >= 0 ? '+' : '−') + Math.abs(r * 100).toFixed(2) + '%';
+    document.getElementById('live-total').classList.replace('is-off', 'live--on');
+  }
 })();
 
 </script>
