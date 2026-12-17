@@ -187,3 +187,17 @@ summary:hover{color:var(--accent-ink)}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* Trading portfolio: two strategy cards side by side, combined row above */
+.strats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--between);margin:var(--between) 0}
+.strat{background:var(--paper);border:1px solid var(--rule);border-radius:18px;padding:22px;display:flex;flex-direction:column}
+.strat h4{margin:0;font:500 1.35rem/1.25 var(--serif)}
+.strat p{margin:var(--in) 0 0}
+.strat__test{display:inline-block;align-self:flex-start;background:#e6efe9;color:var(--muted);border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.strat__test--pass{color:var(--accent)}
+.strat .live{margin:16px 0 0;padding:18px}
+.strat .live dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+.strat .row{margin-top:auto;padding-top:16px}
+.live--total.is-off{display:none}
+.live--total dl{grid-template-columns:repeat(2,minmax(0,1fr));max-width:480px}
+@media(max-width:860px){.strats{grid-template-columns:1fr}}

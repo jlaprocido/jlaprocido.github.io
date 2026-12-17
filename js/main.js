@@ -31,23 +31,52 @@ copy.addEventListener('click', async () => {
   setTimeout(() => { copy.textContent = 'Copy email'; msg.textContent = ''; }, 3000);
 });
 
-/* Live bot numbers: read the published dashboard, keep the snapshot in the HTML on failure */
-(async () => {
-  const box = document.getElementById('live');
+/* Live numbers: read both published dashboards, keep the snapshot in the HTML on failure */
+const liveFmt = { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' };
+const num = v => parseFloat(String(v).replace(/[\u2212\u2013]/g, '-').replace(/[$,%+\s]/g, ''));
+async function readDashboard(url) {
+  const res = await fetch(url, { cache: 'no-store' });
+  if (!res.ok) throw new Error(res.status);
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const stats = {};
+  doc.querySelectorAll('.stat').forEach(s => { const l = s.querySelector('.label'), v = s.querySelector('.value'); if (l && v) stats[l.textContent.trim()] = v.textContent.trim(); });
+  return { stats, updated: (doc.querySelector('.updated')?.textContent || '').replace('Last updated:', '').trim() };
+}
+// fills the box only when the dashboard has a real Equity number; returns {equity, ret} or null
+function fillBox(box, data, statusEl, timeEl) {
+  if (!data || !isFinite(num(data.stats['Equity']))) return null;
+  let filled = 0;
+  box.querySelectorAll('[data-key]').forEach(el => { const v = data.stats[el.dataset.key]; if (v) { el.textContent = v.replace('-', '\u2212'); filled++; } });
+  if (!filled) return null;
+  box.classList.add('live--on');
+  statusEl.textContent = 'Live from the dashboard';
+  const t = new Date(data.updated.replace(/(\d{2})-(\d{2})-(\d{4}) /, '$3-$1-$2T').replace(' UTC', 'Z'));
+  if (data.updated) timeEl.textContent = 'Updated ' + (isNaN(t) ? data.updated : t.toLocaleString(undefined, liveFmt));
+  return { equity: num(data.stats['Equity']), ret: num(data.stats['Total PnL']) / 100 };
+}
+async function orbTestStatus(url) {
+  const el = document.getElementById('orb-test');
   try {
-    const res = await fetch(box.dataset.source, { cache: 'no-store' });
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
-    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-    const stats = {};
-    doc.querySelectorAll('.stat').forEach(s => { stats[s.querySelector('.label').textContent.trim()] = s.querySelector('.value').textContent.trim(); });
-    let filled = 0;
-    box.querySelectorAll('[data-key]').forEach(el => { const v = stats[el.dataset.key]; if (v) { el.textContent = v.replace('-', '\u2212'); filled++; } });
-    if (!filled) throw new Error('no stats');
-    box.classList.add('live--on');
-    document.getElementById('live-status').textContent = 'Live from the dashboard';
-    const u = (doc.querySelector('.updated')?.textContent || '').replace('Last updated:', '').trim();
-    const t = new Date(u.replace(' UTC', 'Z').replace(' ', 'T'));
-    if (u) document.getElementById('live-time').textContent = 'Updated ' + (isNaN(t) ? u
-      : t.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }));
-  } catch { /* keep snapshot */ }
+    const p = (await res.json())?.walkforward_mcpt?.p_value;
+    if (typeof p !== 'number' || !isFinite(p)) return;
+    const shown = p < 0.01 ? '< 0.01' : '= ' + p.toFixed(2);
+    if (p < 0.05) { el.textContent = `Passed a permutation test (p ${shown})`; el.classList.add('strat__test--pass'); }
+    else el.textContent = `In testing: permutation p ${shown}`;
+  } catch { /* keep "in progress" */ }
+}
+(async () => {
+  const sma = document.getElementById('live'), orb = document.getElementById('live-orb');
+  orbTestStatus(orb.dataset.test);
+  const [s, o] = await Promise.all([sma.dataset.source, orb.dataset.source].map(u => readDashboard(u).catch(() => null)));
+  const a = fillBox(sma, s, document.getElementById('live-status'), document.getElementById('live-time'));
+  const b = fillBox(orb, o, document.getElementById('orb-status'), document.getElementById('orb-time'));
+  // combined row only when both are live: each start = equity / (1 + total return)
+  if (a && b && [a.ret, b.ret].every(isFinite)) {
+    const equity = a.equity + b.equity, r = equity / (a.equity / (1 + a.ret) + b.equity / (1 + b.ret)) - 1;
+    document.getElementById('total-equity').textContent = equity.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    document.getElementById('total-return').textContent = (r >= 0 ? '+' : '\u2212') + Math.abs(r * 100).toFixed(2) + '%';
+    document.getElementById('live-total').classList.replace('is-off', 'live--on');
+  }
 })();
