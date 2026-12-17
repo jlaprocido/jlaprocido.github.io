@@ -1,102 +1,53 @@
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Nav highlight, resume expand-all, photo strip buttons, copy email, live bot stats. */
 
-/* Mobile menu */
-const toggle = document.querySelector('.nav__toggle');
-const menu = document.getElementById('menu');
-const links = [...menu.querySelectorAll('a')];
-toggle.addEventListener('click', () => {
-  const open = menu.classList.toggle('is-open');
-  toggle.setAttribute('aria-expanded', String(open));
+/* Highlight the section in view */
+const links = [...document.querySelectorAll('.nav a[href^="#"]')];
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => {
+    if (a.hash === '#' + e.target.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
+}), { rootMargin: '-40% 0px -55% 0px' });
+links.forEach(a => { const s = document.querySelector(a.hash); if (s) spy.observe(s); });
+
+/* Resume: expand/collapse all */
+const xps = [...document.querySelectorAll('.xp')];
+const all = document.getElementById('xp-all');
+all.addEventListener('click', () => {
+  const open = all.textContent.startsWith('Expand');
+  xps.forEach(x => { x.open = open; });
+  all.textContent = open ? 'Collapse all' : 'Expand all';
 });
-links.forEach(a => a.addEventListener('click', () => {
-  menu.classList.remove('is-open');
-  toggle.setAttribute('aria-expanded', 'false');
-}));
 
-/* Highlight the current section in the nav */
-const targets = links.map(a => document.querySelector(a.getAttribute('href')));
-const spy = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (!e.isIntersecting) return;
-    links.forEach(a => {
-      if (a.getAttribute('href') === '#' + e.target.id) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-  });
-}, { rootMargin: '-30% 0px -60% 0px' });
-targets.forEach(t => t && spy.observe(t));
+/* Photo strip buttons */
+const track = document.querySelector('.strip__track');
+document.querySelectorAll('.strip__btns button').forEach(b => b.addEventListener('click', () =>
+  track.scrollBy({ left: (b.dataset.dir === 'next' ? 1 : -1) * track.clientWidth * .7, behavior: 'smooth' })));
 
-/* Hero ledger: starts as a messy raw export, then each row cleans itself once */
-(function cleanLedger() {
-  if (reduceMotion) return;
-  const rows = [...document.querySelectorAll('#ledger tbody tr')];
-  const raw = [
-    ['rev_q3_fy25', '4812033.5', '(2.4)'],
-    ['COGS-hosting ', ' 318,442.0', '1.2 pct'],
-    ['S&M  exp??', '906 114', '-3.1%'],
-    ['ebitda_calc', '1274.2k', '5.8'],
-  ];
-  const clean = rows.map(r => [...r.cells].map(c => c.textContent));
-  rows.forEach((r, i) => {
-    [...r.cells].forEach((c, j) => { c.textContent = raw[i][j]; });
-    r.classList.add('is-raw');
-  });
-  rows.forEach((r, i) => {
-    setTimeout(() => {
-      [...r.cells].forEach((c, j) => { c.textContent = clean[i][j]; });
-      r.classList.remove('is-raw');
-    }, 900 + i * 450);
-  });
-})();
+/* Copy email: instant visible feedback */
+const copy = document.getElementById('copy'), msg = document.getElementById('copy-msg');
+copy.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(copy.dataset.email); copy.textContent = 'Copied \u2713'; msg.textContent = 'Email address copied.'; }
+  catch { msg.textContent = 'Could not copy automatically. Select the address above and press Ctrl+C.'; }
+  setTimeout(() => { copy.textContent = 'Copy email'; msg.textContent = ''; }, 3000);
+});
 
-/* Live bot numbers: read the published dashboard, fall back to the snapshot in the HTML */
-(async function liveBot() {
+/* Live bot numbers: read the published dashboard, keep the snapshot in the HTML on failure */
+(async () => {
   const box = document.getElementById('live');
   try {
     const res = await fetch(box.dataset.source, { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
     const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
     const stats = {};
-    doc.querySelectorAll('.stat').forEach(s => {
-      stats[s.querySelector('.label').textContent.trim()] = s.querySelector('.value').textContent.trim();
-    });
-    const updated = (doc.querySelector('.updated')?.textContent || '').replace('Last updated:', '').trim();
+    doc.querySelectorAll('.stat').forEach(s => { stats[s.querySelector('.label').textContent.trim()] = s.querySelector('.value').textContent.trim(); });
     let filled = 0;
-    box.querySelectorAll('[data-key]').forEach(el => {
-      const v = stats[el.dataset.key];
-      if (v) { el.textContent = v.replace('-', '−'); filled++; }
-    });
+    box.querySelectorAll('[data-key]').forEach(el => { const v = stats[el.dataset.key]; if (v) { el.textContent = v.replace('-', '\u2212'); filled++; } });
     if (!filled) throw new Error('no stats');
     box.classList.add('live--on');
     document.getElementById('live-status').textContent = 'Live from the dashboard';
-    if (updated) {
-      const t = new Date(updated.replace(' UTC', 'Z').replace(' ', 'T'));
-      const when = isNaN(t) ? updated : t.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-      document.getElementById('live-time').textContent = 'Updated ' + when;
-    }
-  } catch (err) {
-    /* keep the snapshot already in the page */
-  }
+    const u = (doc.querySelector('.updated')?.textContent || '').replace('Last updated:', '').trim();
+    const t = new Date(u.replace(' UTC', 'Z').replace(' ', 'T'));
+    if (u) document.getElementById('live-time').textContent = 'Updated ' + (isNaN(t) ? u
+      : t.toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }));
+  } catch { /* keep snapshot */ }
 })();
-
-/* Resume preview loads only when opened */
-const preview = document.getElementById('preview');
-preview.addEventListener('toggle', () => {
-  const pdf = preview.querySelector('object');
-  if (preview.open && !pdf.data) pdf.data = 'assets/resume.pdf';
-});
-
-/* Copy email */
-const copy = document.getElementById('copy');
-const msg = document.getElementById('copy-msg');
-copy.addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(copy.dataset.email);
-    msg.textContent = 'Copied to clipboard';
-  } catch (err) {
-    msg.textContent = 'Copy failed. Select the address above instead.';
-  }
-  setTimeout(() => { msg.textContent = ''; }, 3000);
-});
-
-document.getElementById('yr').textContent = new Date().getFullYear();
